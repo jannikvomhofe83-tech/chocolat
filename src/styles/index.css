@@ -1,0 +1,189 @@
+@import './fonts.css';
+@import 'tailwindcss';
+
+@theme {
+  /* ——— Farben: Schokolade, Creme, Gold ——— */
+  --color-cacao-950: #1d110b;
+  --color-cacao-900: #2b1a12;
+  --color-cacao-800: #3a2418;
+  --color-cacao-700: #4d2f1f;
+  --color-cacao-600: #6b422b;
+  --color-cacao-400: #a67c52;
+  --color-cacao-200: #d9c3ae;
+
+  --color-cream-50: #faf6ef;
+  --color-cream-100: #f5efe6;
+  --color-cream-200: #ede4d3;
+  --color-cream-300: #e0d2ba;
+
+  --color-gold-300: #dcc27a;
+  --color-gold-400: #c9a84c;
+  --color-gold-500: #b8963c;
+  --color-gold-600: #96782e;
+
+  /* Aroma-Farbwelten für den Pralinen-Showcase */
+  --color-aroma-chili: #4a1512;
+  --color-aroma-chili-accent: #e2574c;
+  --color-aroma-safran: #3d2e0e;
+  --color-aroma-safran-accent: #e8b64c;
+  --color-aroma-balsamico: #2b1430;
+  --color-aroma-balsamico-accent: #b07cc6;
+  --color-aroma-kardamom: #1f2e1a;
+  --color-aroma-kardamom-accent: #8fb877;
+
+  /* ——— Typografie ——— */
+  --font-display: 'Fraunces', 'Georgia', serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* ——— Rhythmus ——— */
+  --spacing-section: 7rem;
+
+  /* ——— Motion-Tokens ——— */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-micro: 200ms;
+  --duration-enter: 700ms;
+}
+
+/* ————————————————— Basis ————————————————— */
+html {
+  scroll-behavior: smooth;
+}
+html.lenis {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  @apply bg-cream-100 font-body text-cacao-900 antialiased;
+  font-size: 1rem;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-gold-400);
+  color: var(--color-cacao-950);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  @apply font-display;
+  font-variation-settings: 'opsz' 72;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Kursives Akzentwort in Headlines (Elly-Seidl-Prinzip) */
+.accent-i {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-gold-400);
+}
+.on-light .accent-i,
+.text-cacao-900 .accent-i {
+  color: var(--color-gold-600);
+}
+
+/* Eyebrow-Label über Headlines */
+.eyebrow {
+  @apply font-body text-xs font-semibold uppercase;
+  letter-spacing: 0.22em;
+}
+
+/* Fokus-Ringe sichtbar, on-brand */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-gold-400);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Skip-Link */
+.skip-link {
+  @apply absolute left-4 top-4 z-[200] -translate-y-24 rounded-full bg-gold-400 px-5 py-2.5 font-semibold text-cacao-950 transition-transform;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Grain-Overlay für Video-Feeling im Hero */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Ken-Burns-Zoom (Video-Ersatz) */
+@keyframes kenburns {
+  from {
+    transform: scale(1.05) translate(0, 0);
+  }
+  to {
+    transform: scale(1.18) translate(-1.5%, 1.5%);
+  }
+}
+.kenburns {
+  animation: kenburns 14s var(--ease-out-soft) both;
+  will-change: transform;
+}
+
+/* Bild-Zoom auf Kacheln */
+.tile-img {
+  transition: transform 700ms var(--ease-out-soft);
+  will-change: transform;
+}
+.group:hover .tile-img,
+.group:focus-within .tile-img {
+  transform: scale(1.06);
+}
+
+/* Unterstreich-Animation für Textlinks */
+.link-line {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 300ms var(--ease-out-soft);
+}
+.link-line:hover,
+.link-line:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Reveal-Ausgangszustand nur wenn Motion erlaubt (kein FOUC bei reduced-motion) */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .kenburns,
+  .tile-img {
+    animation: none !important;
+    transition: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbar der horizontalen Kartenreihe ausblenden */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
